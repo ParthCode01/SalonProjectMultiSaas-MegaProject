@@ -24,6 +24,8 @@ public class StylistRequest {
     @ElementCollection
     private List<String> skills;
 
+    private Long userId;
+
     private LocalTime workingStartTime;
     private LocalTime workingEndTime;
 

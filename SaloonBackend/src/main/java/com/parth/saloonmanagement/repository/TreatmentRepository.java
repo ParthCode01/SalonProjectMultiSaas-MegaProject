@@ -11,4 +11,5 @@ public interface TreatmentRepository extends JpaRepository<Treatment, Long> {
 
     List<Treatment>findByTenant(Tenant tenant);
     Optional<Treatment> findByIdAndTenant(Long id, Tenant tenant);
+    List<Treatment> findByTenantId(Long tenantId);
 }

@@ -6,9 +6,9 @@ function SalonCard({ salon }) {
 
     return (
         <div className="salon-card">
+
             <h2>{salon.name}</h2>
             <p>{salon.address}</p>
-
             <button onClick={() => navigate(`/salon/${salon.id}`)}>
                 View Salon
             </button>

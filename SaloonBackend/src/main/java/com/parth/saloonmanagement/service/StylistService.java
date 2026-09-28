@@ -48,6 +48,15 @@ public class StylistService {
         stylist.setTenant(tenant);
         stylist.setWorkStartTime(request.getWorkingStartTime());
         stylist.setWorkEndTime(request.getWorkingEndTime());
+        
+        if (request.getUserId() != null) {
+            User stylistUser = userRepository.findById(request.getUserId())
+                    .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+            if (!stylistUser.getTenant().equals(tenant)) {
+                throw new ResourceNotFoundException("User does not belong to this tenant");
+            }
+            stylist.setUser(stylistUser);
+        }
 
         Stylist savedStylist = stylistRepository.save(stylist);
 
@@ -103,6 +112,12 @@ public class StylistService {
         stylist.setName(request.getName());
         stylist.setContact(request.getContact());
         stylist.setSkills(request.getSkills());
+        if (request.getWorkingStartTime() != null) {
+            stylist.setWorkStartTime(request.getWorkingStartTime());
+        }
+        if (request.getWorkingEndTime() != null) {
+            stylist.setWorkEndTime(request.getWorkingEndTime());
+        }
 
         Stylist savedStylist = stylistRepository.save(stylist);
 

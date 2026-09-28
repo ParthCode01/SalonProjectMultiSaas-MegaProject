@@ -1,16 +1,35 @@
-import { useState } from "react";
+import {useContext, useState} from "react";
+import axios from "axios";
+import {AuthContext} from "../ context/AuthContext.jsx";
+
 
 function Login() {
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const {login} = useContext(AuthContext);
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
 
-        console.log("Email:", email);
-        console.log("Password:", password);
+        try {
+            const response = await axios.post(
+                "http://localhost:8080/api/auth/login",
+                {
+                    email,
+                    password
+                }
+            );
+
+           login(response.data.token);
+
+            console.log("Login response:");
+
+        } catch (error) {
+            console.log("Login failed:", error);
+        }
     }
+
 
     return (
         <form onSubmit={handleSubmit}>

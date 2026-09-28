@@ -29,7 +29,7 @@ function SalonDetails() {
                 } else {
                     setError("Salon not found");
                 }
-            } catch (error) {
+            } catch {
                 setError("Failed to load salon.");
             } finally {
                 setLoading(false);
@@ -44,7 +44,7 @@ function SalonDetails() {
             try {
                 const response = await getTreatmentsByTenantId(id);
                 setTreatments(response.data);
-            } catch (error) {
+            } catch {
                 setTreatmentsError("Failed to load services.");
             }
         };
