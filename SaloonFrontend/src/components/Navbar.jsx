@@ -1,6 +1,6 @@
-import { useContext } from "react";
-import { AuthContext } from "../context/AuthContext.jsx";
-import {Link} from "react-router-dom";
+import {useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
+import { Link } from "react-router-dom";
 
 function Navbar() {
 
@@ -10,15 +10,24 @@ function Navbar() {
         <nav>
             <h2>SalonIQ</h2>
 
-            <a href="/">Home</a>
+            <Link to="/">Home</Link>
 
             {isAuthenticated ? (
-                <button onClick={logout}>Logout</button>
+                <>
+                    <Link to="/my-bookings">
+                        My Bookings
+                    </Link>
+
+                    <button onClick={logout}>
+                        Logout
+                    </button>
+                </>
             ) : (
-                <Link to="/login">Login</Link>
+                <Link to="/login">
+                    Login
+                </Link>
             )}
         </nav>
     );
 }
-
 export default Navbar;

@@ -1,6 +1,6 @@
 import {useState, useEffect} from "react";
 import {getTenants} from "../services/api.js";
-import SalonCard from "../components/SalonCard.jsx";
+import SalonCard from "../components/SalonCard";
 
 function HomePage(){
 
@@ -13,12 +13,23 @@ function HomePage(){
     useEffect(() => {
 
         const fetchSalons = async () => {
-        const response = await getTenants();
-        setSalons(response.data);
-    };
+            try {
+                const response = await getTenants();
+                setSalons(response.data);
+            } catch (err) {
+                setError("Failed to load salons");
+                console.error("Error fetching salons:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
         fetchSalons();
     }, []);
 
+    const filteredSalons = salons.filter(salon =>
+        salon.address.toLowerCase().includes(search.toLowerCase()) ||
+        salon.name.toLowerCase().includes(search.toLowerCase())
+    );
 
     return (
         <div>
@@ -31,15 +42,10 @@ function HomePage(){
             onChange ={(e) => setSearch(e.target.value)}
             />
 
+            {loading && <p>Loading salons...</p>}
+            {error && <p style={{color: 'red'}}>{error}</p>}
 
-            const filteredSalons = salons.filter(salon =>
-
-            salon.address.toLowerCase().includes(search.toLowerCase()) ||
-            salon.name.toLowerCase().includes(search.toLowerCase())
-
-            );
-
-            {filteredSalons.map(salon => (
+            {!loading && !error && filteredSalons.map(salon => (
                 <SalonCard
                     key={salon.id}
                     salon={salon}
@@ -48,3 +54,5 @@ function HomePage(){
         </div>
     )
 }
+
+export default HomePage;

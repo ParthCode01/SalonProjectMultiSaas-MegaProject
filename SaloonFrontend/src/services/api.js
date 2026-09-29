@@ -47,4 +47,12 @@ export const getTreatmentsByTenantId = (tenantId) => {
     return api.get(`/api/tenants/${tenantId}/treatments`);
 };
 
+export const getMyBookings = () => {
+    return api.get("/api/bookings/my");
+};
+
+export const createBooking = (bookingData) => {
+    return api.post("/api/bookings", bookingData);
+};
+
 export default api;

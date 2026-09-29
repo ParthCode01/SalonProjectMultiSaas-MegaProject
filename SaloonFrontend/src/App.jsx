@@ -1,12 +1,15 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 
 import HomePage from "./pages/HomePage";
-import Navbar from "./components/Navbar.jsx";
+import Navbar from "./components/Navbar";
 import SalonDetails from "./pages/SalonDetails";
+import ProtectedRoute from "./components/ProtectedRoute";
+import MyBookings from "./pages/MyBookings";
+import Login from "./components/Login";
 
 function App() {
     return (
-        <BrowserRouter>
+        <>
 
             <Navbar />
 
@@ -22,8 +25,23 @@ function App() {
                     element={<SalonDetails />}
                 />
 
+                <Route
+                    path="/login"
+                    element={<Login />}
+                />
+
+                <Route
+                path = "/my-bookings"
+
+                element = {
+                    <ProtectedRoute>
+                        <MyBookings />
+                    </ProtectedRoute>
+                }
+                />
+
             </Routes>
-        </BrowserRouter>
+        </>
     );
 }
 

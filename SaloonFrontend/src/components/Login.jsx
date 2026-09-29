@@ -1,6 +1,6 @@
 import {useContext, useState} from "react";
 import axios from "axios";
-import {AuthContext} from "../ context/AuthContext.jsx";
+import {AuthContext} from "../context/AuthContext";
 
 
 function Login() {

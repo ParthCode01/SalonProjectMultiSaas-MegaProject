@@ -1,51 +1,75 @@
 import { useState } from "react";
+import { createBooking } from "../services/api.js";
 
 function BookingForm({ selectedService }) {
 
-    const [bookingDate, setBookingDate] = useState("");
-    const [bookingTime, setBookingTime] = useState("");
+    const [stylistId, setStylistId] = useState("");
+    const [startTime, setStartTime] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
 
-    const handleBooking = () => {
-        if (!bookingDate || !bookingTime) {
-            alert("Please select date and time");
-            return;
+    const handleSubmit = async (event) => {
+
+        event.preventDefault();
+
+        setLoading(true);
+        setError("");
+        setSuccess("");
+
+        try {
+
+            const bookingData = {
+                stylistId: Number(stylistId),
+                treatmentId: selectedService.id,
+                startTime
+            };
+
+            await createBooking(bookingData);
+
+            setSuccess("Booking created successfully!");
+
+        } catch (error) {
+
+            setError(
+                error.response?.data?.message ||
+                "Failed to create booking."
+            );
+
+        } finally {
+
+            setLoading(false);
         }
-
-        alert(
-            `Booking confirmed for ${selectedService.name} on ${bookingDate} at ${bookingTime}`
-        );
     };
 
     return (
-        <div className="booking-form">
-            <h2>Book Appointment</h2>
+        <form onSubmit={handleSubmit}>
 
-            <label>
-                Date:
-                <input
-                    type="date"
-                    value={bookingDate}
-                    onChange={(e) => setBookingDate(e.target.value)}
-                />
-            </label>
+            <h3>Book {selectedService.name}</h3>
 
-            <br />
+            <p>₹{selectedService.price}</p>
 
-            <label>
-                Time:
-                <input
-                    type="time"
-                    value={bookingTime}
-                    onChange={(e) => setBookingTime(e.target.value)}
-                />
-            </label>
+            <input
+                type="text"
+                placeholder="Stylist ID"
+                value={stylistId}
+                onChange={(e) => setStylistId(e.target.value)}
+            />
 
-            <br />
+            <input
+                type="datetime-local"
+                value={startTime}
+                onChange={(e) => setStartTime(e.target.value)}
+            />
 
-            <button onClick={handleBooking}>
-                Confirm Booking
+            <button type="submit" disabled={loading}>
+                {loading ? "Booking..." : "Confirm Booking"}
             </button>
-        </div>
+
+            {error && <p>{error}</p>}
+            {success && <p>{success}</p>}
+
+        </form>
     );
 }
 

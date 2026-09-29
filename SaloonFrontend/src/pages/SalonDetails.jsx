@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import BookingForm from "../components/BookingForm.jsx";
-import ServiceCard from "../components/ServiceCard.jsx";
+import BookingForm from "../components/BookingForm";
+import ServiceCard from "../components/ServiceCard";
 import {
     getTenantById,
     getTreatmentsByTenantId
