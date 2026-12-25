@@ -3,6 +3,7 @@ package com.parth.saloonmanagement.controller;
 import com.parth.saloonmanagement.dto.BookingRequest;
 import com.parth.saloonmanagement.dto.BookingResponse;
 import com.parth.saloonmanagement.dto.BookingStatusRequest;
+import com.parth.saloonmanagement.dto.DashboardStatsResponse;
 import com.parth.saloonmanagement.service.BookingService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -83,6 +84,13 @@ public class BookingController {
     public ResponseEntity<Void> cancelBooking(@PathVariable Long id) {
         bookingService.cancelBooking(id);
         return ResponseEntity.ok().build();
+    }
+
+    @PreAuthorize("hasRole('OWNER')")
+    @GetMapping("/dashboard/stats")
+    public ResponseEntity<DashboardStatsResponse> getDashboardStats() {
+        DashboardStatsResponse stats = bookingService.getDashboardStats();
+        return ResponseEntity.ok(stats);
     }
 
     }

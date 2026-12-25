@@ -32,4 +32,12 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     Optional<Booking> findByIdAndUser(Long id, User user);
 
     List<Booking> findByUserId(Long id);
+
+    List<Booking> findByStatusAndStartTimeBefore(BookingStatus status, LocalDateTime startTime);
+
+    long countByTenant(Tenant tenant);
+
+    long countByTenantAndStatus(Tenant tenant, BookingStatus status);
+
+    long countByTenantAndStatusAndStartTimeAfter(Tenant tenant, BookingStatus status, LocalDateTime startTime);
 }

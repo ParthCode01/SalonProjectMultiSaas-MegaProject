@@ -22,12 +22,14 @@ public class AuthController {
         this.authService  = authService;
     }
 
+    //signUp req
     @PostMapping("/signup")
     public ResponseEntity<AuthResponse> signUp(@Valid @RequestBody SignUpRequest request){
         AuthResponse response = authService.signUp(request);
         return ResponseEntity.ok(response);
     }
 
+    //login req
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request){
         AuthResponse response = authService.login(request);
@@ -35,6 +37,8 @@ public class AuthController {
 
     }
 
+
+    //customer signUp req
     @PostMapping("/customer-signup")
     public ResponseEntity<AuthResponse> signUp(@Valid @RequestBody CustomerSignupRequest request){
         AuthResponse response = authService.customerSignUp(request);

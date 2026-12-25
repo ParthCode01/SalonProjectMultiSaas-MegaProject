@@ -1,6 +1,5 @@
 package com.parth.saloonmanagement.config;
 
-import org.springframework.security.config.Customizer;
 import com.parth.saloonmanagement.security.JwtAuthenticationFilter;
 import com.parth.saloonmanagement.security.JwtService;
 import com.parth.saloonmanagement.security.UserDetailService;
@@ -14,6 +13,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 @Configuration
 @EnableMethodSecurity
@@ -26,38 +30,57 @@ public class SecurityConfig {
     }
 
     @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        configuration.setAllowedOrigins(List.of(
+                "http://localhost:5173",
+                "http://localhost:5174"
+        ));
+
+        configuration.setAllowedMethods(List.of(
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE",
+                "OPTIONS"
+        ));
+
+        configuration.setAllowedHeaders(List.of(
+                "Authorization",
+                "Content-Type",
+                "Accept"
+        ));
+
+        configuration.setAllowCredentials(true);
+        configuration.setMaxAge(3600L);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+
+        return source;
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             JwtService jwtService,
-            UserDetailService userDetailService
-
+            UserDetailService userDetailService,
+            CorsConfigurationSource corsConfigurationSource
     ) throws Exception {
         JwtAuthenticationFilter jwtAuthenticationFilter =
-                new JwtAuthenticationFilter(jwtService ,userDetailService);
+                new JwtAuthenticationFilter(jwtService, userDetailService);
 
         http
                 .csrf(csrf -> csrf.disable())
-                .cors(cors -> cors.configurationSource(request -> {
-                    var config = new org.springframework.web.cors.CorsConfiguration();
-
-                    config.setAllowedOrigins(
-                            java.util.List.of("http://localhost:5173")
-                    );
-                    config.setAllowedMethods(
-                            java.util.List.of("*")
-                    );
-                    config.setAllowedHeaders(
-                            java.util.List.of("*")
-                    );
-                    config.setAllowCredentials(true);
-
-                    return config;
-                }))
+                .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/tenants/**").permitAll()
+                        .requestMatchers("/api/stylists/tenant/**").permitAll()
                         .requestMatchers("/api/stylists/me/bookings").hasRole("STYLIST")
                         .requestMatchers("/api/stylists/**").hasRole("OWNER")
                         .requestMatchers("/api/treatments/**").hasRole("OWNER")
@@ -67,6 +90,5 @@ public class SecurityConfig {
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
-
     }
 }

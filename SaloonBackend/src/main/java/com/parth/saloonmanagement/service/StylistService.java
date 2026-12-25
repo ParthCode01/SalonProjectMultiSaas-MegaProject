@@ -98,6 +98,28 @@ public class StylistService {
 
     }
 
+    public List<StylistResponse> getStylistsByTenantId(Long tenantId){
+        Tenant tenant = new Tenant();
+        tenant.setId(tenantId);
+
+        List<Stylist>stylists = stylistRepository.findByTenant(tenant);
+
+        List<StylistResponse> responses = new ArrayList<>();
+
+        for(Stylist stylist : stylists){
+            StylistResponse response = new StylistResponse(
+                    stylist.getId(),
+                    stylist.getName(),
+                    stylist.getContact(),
+                    stylist.getSkills()
+            );
+
+        responses.add(response);
+        }
+        return responses;
+
+    }
+
 
     public StylistResponse updateStylist(Long id , StylistRequest request){
         User user = userRepository.findByEmail(

@@ -289,43 +289,81 @@ Security is handled separately through Spring Security and JWT components.
 ```text
 SaloonBackend/
 │
-├── src/
-│   ├── main/
-│   │   ├── java/com/parth/saloonmanagement/
-│   │   │
-│   │   ├── config/
-│   │   │   ├── SecurityConfig.java
-│   │   │   ├── CorsConfig.java
-│   │   │   └── RedisConfig.java
-│   │   │
-│   │   ├── controller/
-│   │   │   ├── AuthController.java
-│   │   │   ├── BookingController.java
-│   │   │   ├── StylistController.java
-│   │   │   ├── TenantController.java
-│   │   │   └── TreatmentController.java
-│   │   │
-│   │   ├── dto/
-│   │   │
-│   │   ├── entity/
-│   │   │   ├── User.java
-│   │   │   ├── Tenant.java
-│   │   │   ├── Treatment.java
-│   │   │   ├── Stylist.java
-│   │   │   ├── Booking.java
-│   │   │   ├── Role.java
-│   │   │   └── BookingStatus.java
-│   │   │
-│   │   ├── exception/
-│   │   │
-│   │   ├── repository/
-│   │   │
-│   │   ├── security/
-│   │   │   ├── JwtService.java
-│   │   │   ├── JwtAuthenticationFilter.java
-│   │   │   └── UserDetailService.java
-│   │   │
-│   │   └── service/
+├src
+│   ├───main
+│   │   ├───java
+│   │   │   └───com
+│   │   │       └───parth
+│   │   │           └───saloonmanagement
+│   │   │               │   SaloonManagementApplication.java
+│   │   │               │   
+│   │   │               ├───config
+│   │   │               │       RedisConfig.java
+│   │   │               │       SecurityConfig.java
+│   │   │               │       
+│   │   │               ├───controller
+│   │   │               │       AuthController.java
+│   │   │               │       BookingController.java
+│   │   │               │       StylistController.java
+│   │   │               │       TenantController.java
+│   │   │               │       TreatmentController.java
+│   │   │               │       
+│   │   │               ├───dto
+│   │   │               │       AuthResponse.java
+│   │   │               │       BookingRequest.java
+│   │   │               │       BookingResponse.java
+│   │   │               │       BookingStatusRequest.java
+│   │   │               │       CustomerSignupRequest.java
+│   │   │               │       LoginRequest.java
+│   │   │               │       SignUpRequest.java
+│   │   │               │       StylistRequest.java
+│   │   │               │       StylistResponse.java
+│   │   │               │       TenantSummaryResponse.java
+│   │   │               │       TreatmentRequest.java
+│   │   │               │       TreatmentResponse.java
+│   │   │               │       
+│   │   │               ├───entity
+│   │   │               │       Booking.java
+│   │   │               │       BookingStatus.java
+│   │   │               │       Role.java
+│   │   │               │       Stylist.java
+│   │   │               │       Tenant.java
+│   │   │               │       Treatment.java
+│   │   │               │       User.java
+│   │   │               │       
+│   │   │               ├───exception
+│   │   │               │       AccessDeniedException.java
+│   │   │               │       BookingConflictException.java
+│   │   │               │       GlobalExceptionHandler.java
+│   │   │               │       InvalidCredentialsException.java
+│   │   │               │       ResourceNotFoundException.java
+│   │   │               │       UserAlreadyExistsException.java
+│   │   │               │       
+│   │   │               ├───repository
+│   │   │               │       BookingRepository.java
+│   │   │               │       StylistRepository.java
+│   │   │               │       TenantRepository.java
+│   │   │               │       TreatmentRepository.java
+│   │   │               │       UserRepository.java
+│   │   │               │       
+│   │   │               ├───security
+│   │   │               │       JwtAuthenticationFilter.java
+│   │   │               │       JwtService.java
+│   │   │               │       UserDetailService.java
+│   │   │               │       
+│   │   │               └───service
+│   │   │                       AuthService.java
+│   │   │                       BookingService.java
+│   │   │                       StylistService.java
+│   │   │                       TenantService.java
+│   │   │                       TreatmentService.java
+│   │   │                       
+│   │   └───resources
+│   │       │   application.properties
+│   │       │   data.sql
+│   │       │   
+│   │       ├───static
+│   │       └───templates
 │   │
 │   └── test/
 │
@@ -989,6 +1027,12 @@ npm run build
 * [x] Exception handling
 * [x] Docker configuration
 * [x] Backend tests
+* [x] 24-hour booking expiration with Spring Scheduling
+* [x] Past booking date prevention
+* [x] Cross-salon booking for customers
+* [x] Environment variable configuration for credentials
+* [x] Dashboard statistics API for owners
+* [x] Demo data seeding mechanism
 
 ## Frontend
 
@@ -1004,21 +1048,31 @@ npm run build
 * [x] Loading states
 * [x] Error states
 * [x] Empty states
+* [x] Authentication integration (Login/Signup)
+* [x] JWT storage/handling
+* [x] Authentication state management (AuthContext)
+* [x] Protected frontend routes
+* [x] Complete frontend booking integration
+* [x] Customer dashboard (My Bookings)
+* [x] Owner dashboard with statistics
+* [x] Treatment management UI (CRUD)
+* [x] Stylist management UI (CRUD)
+* [x] Booking management UI for owners
+* [x] Booking management UI for customers
+* [x] Role-based routing and navigation
+* [x] Toast notifications system
+* [x] Modern UI/UX design
+* [x] Responsive design for mobile devices
 
 ## Upcoming
 
-* [ ] Frontend authentication integration
-* [ ] JWT storage/handling
-* [ ] Authentication state management
-* [ ] Protected frontend routes
-* [ ] Complete frontend booking integration
-* [ ] Customer dashboard
-* [ ] Owner dashboard
-* [ ] Stylist dashboard
-* [ ] Improved Redis usage
+* [ ] Improved Redis caching implementation
 * [ ] Production deployment
 * [ ] Production database configuration
 * [ ] CI/CD
+* [ ] API documentation with OpenAPI/Swagger
+* [ ] SLF4J logging to services
+* [ ] DTO validation with @Valid annotations
 
 ---
 

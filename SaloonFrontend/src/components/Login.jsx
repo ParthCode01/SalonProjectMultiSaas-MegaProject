@@ -1,60 +1,89 @@
-import {useContext, useState} from "react";
-import axios from "axios";
-import {AuthContext} from "../context/AuthContext";
-
+import { useContext, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { login as apiLogin } from "../services/api.js";
+import { AuthContext } from "../context/AuthContext";
+import { Link } from "react-router-dom";
 
 function Login() {
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const {login} = useContext(AuthContext);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+    
+    const { login } = useContext(AuthContext);
+    const navigate = useNavigate();
 
     async function handleSubmit(event) {
         event.preventDefault();
+        setLoading(true);
+        setError("");
 
         try {
-            const response = await axios.post(
-                "http://localhost:8080/api/auth/login",
-                {
-                    email,
-                    password
-                }
-            );
+            const response = await apiLogin({ email, password });
+            
+            const userData = {
+                email: response.data.email,
+                role: response.data.role,
+                tenantId: response.data.tenantId
+            };
+            
+            login(response.data.token, userData);
 
-           login(response.data.token);
-
-            console.log("Login response:");
+            // Role-based redirect
+            if (userData.role === "ROLE_OWNER") {
+                navigate("/owner-dashboard");
+            } else if (userData.role === "ROLE_STYLIST") {
+                navigate("/my-bookings");
+            } else {
+                navigate("/");
+            }
 
         } catch (error) {
-            console.log("Login failed:", error);
+            setError(
+                error.response?.data?.message ||
+                "Login failed. Please check your credentials."
+            );
+        } finally {
+            setLoading(false);
         }
     }
 
-
     return (
-        <form onSubmit={handleSubmit}>
+        <div className="auth-page">
+            <form className="auth-form" onSubmit={handleSubmit}>
 
-            <h2>SalonIQ Login</h2>
+                <h2>SalonIQ Login</h2>
 
-            <input
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-            />
+                <input
+                    type="email"
+                    placeholder="Email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    required
+                />
 
-            <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-            />
+                <input
+                    type="password"
+                    placeholder="Password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    required
+                />
 
-            <button type="submit">
-                Login
-            </button>
+                <button type="submit" disabled={loading}>
+                    {loading ? "Logging in..." : "Login"}
+                </button>
 
-        </form>
+                {error && <p className="error-message">{error}</p>}
+
+                <p>
+                    Don't have an account?{" "}
+                    <Link to="/signup">Sign up</Link>
+                </p>
+
+            </form>
+        </div>
     );
 }
 

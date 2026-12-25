@@ -4,6 +4,7 @@ package com.parth.saloonmanagement.service;
 import com.parth.saloonmanagement.dto.BookingRequest;
 import com.parth.saloonmanagement.dto.BookingResponse;
 import com.parth.saloonmanagement.dto.BookingStatusRequest;
+import com.parth.saloonmanagement.dto.DashboardStatsResponse;
 import com.parth.saloonmanagement.entity.*;
 import com.parth.saloonmanagement.exception.BookingConflictException;
 import com.parth.saloonmanagement.exception.ResourceNotFoundException;
@@ -16,6 +17,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import com.parth.saloonmanagement.exception.AccessDeniedException;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +38,7 @@ public class BookingService {
     }
 
 
+//create booking
     @Transactional
     public BookingResponse createBooking(BookingRequest bookingRequest){
 
@@ -44,15 +47,20 @@ public class BookingService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        Treatment treatment = treatmentRepository.findByIdAndTenant(bookingRequest.getTreatmentId(), user.getTenant())
+        Treatment treatment = treatmentRepository.findById(bookingRequest.getTreatmentId())
                 .orElseThrow(() -> new ResourceNotFoundException("Treatment not found"));
 
-        Stylist stylist = stylistRepository.findByIdAndTenantForUpdate(bookingRequest.getStylistId(), user.getTenant())
+        Stylist stylist = stylistRepository.findByIdAndTenantForUpdate(bookingRequest.getStylistId(), treatment.getTenant())
                 .orElseThrow(() -> new ResourceNotFoundException("Stylist not found"));
 
 
         LocalDateTime startTime = bookingRequest.getStartTime();
         LocalDateTime endTime = startTime.plusMinutes(treatment.getDurationMinutes());
+
+        // Prevent booking in the past
+        if (startTime.isBefore(LocalDateTime.now())) {
+            throw new BookingConflictException("Cannot book appointments in the past");
+        }
 
         List<Booking> conflicts = bookingRepository
                 .findByStylistAndStartTimeLessThanAndEndTimeGreaterThanAndStatusIn(
@@ -79,10 +87,16 @@ public class BookingService {
         if (stylist.getWorkStartTime() != null && stylist.getWorkEndTime() != null) {
             if (startTime.toLocalTime().isBefore(stylist.getWorkStartTime())
                     || endTime.toLocalTime().isAfter(stylist.getWorkEndTime())) {
+
                 throw new BookingConflictException("Booking is outside stylist working hours");
             }
         } else {
             throw new BookingConflictException("Stylist work hours not configured");
+        }
+
+
+        if (user.getRole() != Role.ROLE_CUSTOMER) {
+            throw new AccessDeniedException("Only customers can  create bookings");
         }
 
         Booking booking = new Booking();
@@ -108,8 +122,11 @@ public class BookingService {
 
     }
 
+
+//delete booking
     public BookingResponse deleteBooking(Long id)
             throws AccessDeniedException{
+
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
                 .getName();
@@ -150,9 +167,6 @@ public class BookingService {
         bookingRepository.delete(booking);
         return response;
 
-
-
-
     }
 
     public BookingResponse updateBookingStatus(Long id, BookingStatusRequest request)
@@ -169,6 +183,10 @@ public class BookingService {
         Role role = user.getRole();
 
         Booking booking;
+
+        if (request.getStatus() == null) {
+            throw new IllegalArgumentException("Booking status is required");
+        }
 
         if (role == Role.ROLE_OWNER) {
 
@@ -190,6 +208,13 @@ public class BookingService {
 
             throw new AccessDeniedException("Customer can only cancel bookings");
         }
+
+        if (request.getStatus() == BookingStatus.CANCELLED
+                && booking.getStatus() != BookingStatus.PENDING
+                && booking.getStatus() != BookingStatus.CONFIRMED) {
+            throw new BookingConflictException("This booking cannot be cancelled");
+        }
+
 
         booking.setStatus(request.getStatus());
 
@@ -336,10 +361,15 @@ public class BookingService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
+        if (user.getRole() != Role.ROLE_OWNER) {
+            throw new AccessDeniedException("Only salon owners can complete bookings");
+        }
+
         Tenant tenant = user.getTenant();
 
         Booking booking = bookingRepository.findByIdAndTenant(id, tenant)
                 .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+
 
 
         if (booking.getStatus() != BookingStatus.CONFIRMED) {
@@ -363,7 +393,20 @@ public class BookingService {
 
         Tenant tenant = user.getTenant();
 
-        Booking booking = bookingRepository.findByIdAndTenant(id, tenant)
+        Booking booking;
+
+        if (user.getRole() == Role.ROLE_OWNER) {
+            booking = bookingRepository.findByIdAndTenant(id, tenant)
+                    .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+        } else if (user.getRole() == Role.ROLE_CUSTOMER) {
+            booking = bookingRepository.findByIdAndUser(id, user)
+                    .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+        } else {
+            throw new AccessDeniedException("You cannot cancel this booking");
+        }
+
+
+        bookingRepository.findByIdAndTenant(id, tenant)
                 .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
 
 
@@ -371,10 +414,13 @@ public class BookingService {
             throw new BookingConflictException("Booking is already cancelled");
         }
 
-
-
         if (booking.getStatus() == BookingStatus.COMPLETED) {
             throw new BookingConflictException("Completed booking cannot be cancelled");
+        }
+
+        if (booking.getStatus() != BookingStatus.PENDING
+                && booking.getStatus() != BookingStatus.CONFIRMED) {
+            throw new BookingConflictException("This booking cannot be cancelled");
         }
 
 
@@ -393,6 +439,46 @@ public class BookingService {
         bookingRepository.save(booking);
 
 
+    }
+
+    public DashboardStatsResponse getDashboardStats() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        if (user.getRole() != Role.ROLE_OWNER) {
+            throw new AccessDeniedException("Only salon owners can view dashboard statistics");
+        }
+
+        Tenant tenant = user.getTenant();
+
+        long totalBookings = bookingRepository.countByTenant(tenant);
+        long pendingBookings = bookingRepository.countByTenantAndStatus(tenant, BookingStatus.PENDING);
+        long confirmedBookings = bookingRepository.countByTenantAndStatus(tenant, BookingStatus.CONFIRMED);
+        long completedBookings = bookingRepository.countByTenantAndStatus(tenant, BookingStatus.COMPLETED);
+        long cancelledBookings = bookingRepository.countByTenantAndStatus(tenant, BookingStatus.CANCELLED);
+        long upcomingAppointments = bookingRepository.countByTenantAndStatusAndStartTimeAfter(
+                tenant, BookingStatus.CONFIRMED, LocalDateTime.now()
+        );
+
+        // Calculate revenue from completed bookings
+        List<Booking> completedBookingsList = bookingRepository.findByTenant(tenant).stream()
+                .filter(b -> b.getStatus() == BookingStatus.COMPLETED)
+                .toList();
+
+        BigDecimal totalRevenue = completedBookingsList.stream()
+                .map(b -> b.getTreatment() != null ? b.getTreatment().getPrice() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        return new DashboardStatsResponse(
+                totalBookings,
+                pendingBookings,
+                confirmedBookings,
+                completedBookings,
+                cancelledBookings,
+                totalRevenue,
+                upcomingAppointments
+        );
     }
 
 }

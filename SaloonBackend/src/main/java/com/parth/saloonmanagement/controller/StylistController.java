@@ -28,6 +28,11 @@ public class StylistController {
         return stylistService.getStylists();
     }
 
+    @GetMapping("/tenant/{tenantId}")
+    public List<StylistResponse> getStylistsByTenantId(@PathVariable Long tenantId){
+        return stylistService.getStylistsByTenantId(tenantId);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public StylistResponse createStylist(@Valid @RequestBody StylistRequest request){
